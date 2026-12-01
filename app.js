@@ -1,10 +1,10 @@
 const $ = s => document.querySelector(s), fmt = n => 'Rp' + Number(n).toLocaleString('id-ID'), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const G = [['ml', 'Mobile Legends', 'ML', '#2563eb', '#7c3aed', 'MOBA', 'Diamond', 1, 280], ['ff', 'Free Fire', 'FF', '#f97316', '#dc2626', 'Battle Royale', 'Diamond', 0, 140], ['pubg', 'PUBG Mobile', 'PM', '#d97706', '#78350f', 'Battle Royale', 'UC', 0, 150], ['gi', 'Genshin Impact', 'GI', '#0ea5e9', '#6366f1', 'RPG', 'Genesis Crystal', 1, 260], ['hsr', 'Honkai Star Rail', 'HS', '#8b5cf6', '#1e1b4b', 'RPG', 'Oneiric Shard', 1, 260], ['val', 'Valorant', 'VA', '#ef4444', '#450a0a', 'FPS', 'VP', 0, 130], ['rbx', 'Roblox', 'RB', '#475569', '#0f172a', 'Sandbox', 'Robux', 0, 140], ['codm', 'Call of Duty Mobile', 'CP', '#16a34a', '#052e16', 'FPS', 'CP', 0, 150], ['hok', 'Honor of Kings', 'HK', '#eab308', '#713f12', 'MOBA', 'Token', 0, 200], ['wr', 'LoL: Wild Rift', 'WR', '#06b6d4', '#1e3a8a', 'MOBA', 'Wild Core', 0, 130]].map(a => ({ id: a[0], n: a[1], a: a[2], c1: a[3], c2: a[4], cat: a[5], cur: a[6], zone: a[7], f: a[8] }));
 const PAY = [['QRIS', 0], ['DANA', 0.01], ['OVO', 0.01], ['GoPay', 0.01], ['ShopeePay', 0.01], ['Transfer Bank', 2500], ['Virtual Account', 4000]];
-const KEY = 'revstore_v1'; let S;
+const KEY = 'kingemyu_v1'; let S;
 function seed() {
     const p = {}; G.forEach(g => { p[g.id] = [5, 12, 28, 59, 86, 172, 344, 706].map((q, i) => ({ id: g.id + i, label: q + ' ' + g.cur, price: Math.round(q * g.f / 100) * 100 + (i ? 0 : 0) })) });
-    return { users: [{ name: 'Admin', email: 'admin@revstore.id', pass: 'admin123', role: 'admin', date: new Date().toISOString() }], products: p, orders: [], banners: [{ t: 'Top Up Diamond Murah, Proses Detik Ini', s: 'Diskon sampai 15% untuk pembelian pertama. Pilih game, bayar, selesai.' }, { t: 'Promo Akhir Pekan UC & Robux', s: 'Bonus saldo untuk pembayaran QRIS setiap Sabtu dan Minggu.' }, { t: 'Wild Core & Token Kini Tersedia', s: 'Tambah koleksi game favoritmu dengan harga transparan.' }], session: null }
+    return { users: [{ name: 'Admin', email: 'admin@kingemyu.id', pass: 'admin123', role: 'admin', date: new Date().toISOString() }], products: p, orders: [], banners: [{ t: 'Top Up Diamond Murah, Proses Detik Ini', s: 'Diskon sampai 15% untuk pembelian pertama. Pilih game, bayar, selesai.' }, { t: 'Promo Akhir Pekan UC & Robux', s: 'Bonus saldo untuk pembayaran QRIS setiap Sabtu dan Minggu.' }, { t: 'Wild Core & Token Kini Tersedia', s: 'Tambah koleksi game favoritmu dengan harga transparan.' }], session: null }
 }
 try { S = JSON.parse(localStorage.getItem(KEY)) } catch (e) { } if (!S) S = seed(); if (!S.covers) S.covers = {};
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } }
@@ -17,14 +17,14 @@ function menu() {
     $('#menu').innerHTML = L.map(l => `<a href="#${l[0]}" class="${h == l[0] ? 'on' : ''}">${l[1]}</a>`).join('') + (u ? `<a href="#${u.role == 'admin' ? 'admin' : 'akun'}">${u.role == 'admin' ? 'Admin' : 'Akun'}</a><a href="#" onclick="logout();return false">Keluar</a>` : `<a class="btn" style="color:#fff;margin-left:6px" href="#login">Login</a>`)
 }
 function bgv(g) { const i = S.covers[g.id] || `images/${g.id}.jpg`; return `background:url('${esc(i)}') center/cover,linear-gradient(135deg,${g.c1},${g.c2})` }
-function gcard(g) { return `<div class="card"><div class="cover" style="height:170px;${bgv(g)}"></div><div class="in"><b>${g.n}</b><a class="btn" href="#game-${g.id}">Top Up</a></div></div>` }
+function gcard(g) { return `<div class="card"><div class="cover" style="height:170px;${bgv(g)}"></div><div class="in"><b>${g.n}</b><a class="btn" href="detail.html?game=${g.id}">Top Up</a></div></div>` }
 function gridHtml() { const l = G.filter(g => (cat == 'Semua' || g.cat == cat) && g.n.toLowerCase().includes(q.toLowerCase())); return l.length ? l.map(gcard).join('') : '<p class="muted">Game tidak ditemukan. Coba kata kunci lain.</p>' }
 function filt() { q = $('#q').value; $('#gg').innerHTML = gridHtml() }
 function setcat(c) { cat = c; route() }
 function chips() { return `<div class="chips">${['Semua', ...new Set(G.map(g => g.cat))].map(c => `<button class="chip ${cat == c ? 'on' : ''}" onclick="setcat('${c}')">${c}</button>`).join('')}</div>` }
 function searchBar() { return `<div class="search"><input id="q" value="${esc(q)}" placeholder="Cari game, misalnya Mobile Legends" oninput="filt()" aria-label="Cari game"></div>` }
 function home() {
-    const b = S.banners[bi % S.banners.length] || { t: 'REVSTORE', s: '' };
+    const b = S.banners[bi % S.banners.length] || { t: 'KING EMYU', s: '' };
     return `<section class="hero"><h1>${esc(b.t)}</h1><p>${esc(b.s)}</p><a class="btn" href="#games">Mulai Top Up</a><div class="dots">${S.banners.map((_, i) => `<i class="${i == bi % S.banners.length ? 'on' : ''}"></i>`).join('')}</div></section>${searchBar()}<h2>Kategori Populer</h2>${chips()}<div class="grid" id="gg">${gridHtml()}</div><h2>Promo & Diskon Terbaru</h2><div class="promo">${S.banners.map(b => `<div><b>${esc(b.t)}</b><span>${esc(b.s)}</span></div>`).join('')}</div>`
 }
 function games() { return `<h2>Semua Game</h2>${searchBar()}${chips()}<div class="grid" id="gg">${gridHtml()}</div>` }
@@ -55,8 +55,8 @@ ${p ? (o.pay == 'QRIS' ? '<div class="qr"></div><p class="c muted">Scan QR denga
 function setst(c, s) { const o = ord(c); if (!o) return; o.status = s; save(); toast('Status pesanan: ' + s); route() }
 function cek() { return `<div class="auth" style="max-width:620px"><h2>Cek Transaksi</h2><div class="search"><input id="kode" placeholder="Masukkan kode pesanan, contoh RSXXXX" onkeydown="if(event.key=='Enter')cari()"><button class="btn" onclick="cari()">Cari</button></div><div id="hasil"></div></div>` }
 function cari() { const c = $('#kode').value.trim().toUpperCase(), o = ord(c); $('#hasil').innerHTML = o ? `<div class="box"><div style="display:flex;justify-content:space-between"><b>${o.code}</b>${badge(o.status)}</div><div class="row">Game<b>${o.game}</b></div><div class="row">Produk<b>${esc(o.label)}</b></div><div class="row">Total<b>${fmt(o.total)}</b></div><div class="row">Tanggal<b>${new Date(o.date).toLocaleString('id-ID')}</b></div>${o.status == 'Pending' ? `<a class="btn" href="#bayar-${o.code}">Lanjut bayar</a>` : ''}</div>` : '<p class="muted">Kode pesanan tidak ditemukan. Periksa lagi kode dari halaman pembayaran.</p>' }
-function help() { return `<div class="auth" style="max-width:640px"><h2>Bantuan</h2>${[['Berapa lama proses top up?', 'Biasanya kurang dari 1 menit setelah pembayaran terkonfirmasi.'], ['Pesanan berstatus Pending?', 'Selesaikan pembayaran sebelum batas waktu. Pesanan yang tidak dibayar akan gagal.'], ['Salah memasukkan User ID?', 'Hubungi cs@revstore.id dengan kode pesanan Anda secepatnya.'], ['Metode apa yang tersedia?', 'QRIS, DANA, OVO, GoPay, ShopeePay, Transfer Bank, dan Virtual Account.']].map(a => `<div class="box"><h3>${a[0]}</h3><span class="muted">${a[1]}</span></div>`).join('')}</div>` }
-function login(reg) { return `<div class="auth"><div class="box"><h2 style="margin-top:0">${reg ? 'Buat Akun' : 'Masuk'}</h2>${reg ? '<input id="nm" placeholder="Nama lengkap">' : ''}<input id="mail" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password (min. 6 karakter)" onkeydown="if(event.key=='Enter')auth(${reg})"><button class="btn" style="width:100%" onclick="auth(${reg})">${reg ? 'Daftar' : 'Masuk'}</button><p class="c muted" style="margin-top:12px">${reg ? 'Sudah punya akun? <a href="#login" style="color:var(--bl)">Masuk</a>' : 'Belum punya akun? <a href="#register" style="color:var(--bl)">Daftar</a><br><small>Demo admin: admin@revstore.id / admin123</small>'}</p></div></div>` }
+function help() { return `<div class="auth" style="max-width:640px"><h2>Bantuan</h2>${[['Berapa lama proses top up?', 'Biasanya kurang dari 1 menit setelah pembayaran terkonfirmasi.'], ['Pesanan berstatus Pending?', 'Selesaikan pembayaran sebelum batas waktu. Pesanan yang tidak dibayar akan gagal.'], ['Salah memasukkan User ID?', 'Hubungi cs@kingemyu.id dengan kode pesanan Anda secepatnya.'], ['Metode apa yang tersedia?', 'QRIS, DANA, OVO, GoPay, ShopeePay, Transfer Bank, dan Virtual Account.']].map(a => `<div class="box"><h3>${a[0]}</h3><span class="muted">${a[1]}</span></div>`).join('')}</div>` }
+function login(reg) { return `<div class="auth"><div class="box"><h2 style="margin-top:0">${reg ? 'Buat Akun' : 'Masuk'}</h2>${reg ? '<input id="nm" placeholder="Nama lengkap">' : ''}<input id="mail" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password (min. 6 karakter)" onkeydown="if(event.key=='Enter')auth(${reg})"><button class="btn" style="width:100%" onclick="auth(${reg})">${reg ? 'Daftar' : 'Masuk'}</button><p class="c muted" style="margin-top:12px">${reg ? 'Sudah punya akun? <a href="#login" style="color:var(--bl)">Masuk</a>' : 'Belum punya akun? <a href="#register" style="color:var(--bl)">Daftar</a><br><small>Demo admin: admin@kingemyu.id / admin123</small>'}</p></div></div>` }
 function auth(reg) {
     const e = $('#mail').value.trim().toLowerCase(), p = $('#pw').value; if (!/^\S+@\S+\.\S+$/.test(e)) return toast('Email tidak valid'); if (p.length < 6) return toast('Password minimal 6 karakter');
     if (reg) { const n = $('#nm').value.trim(); if (!n) return toast('Isi nama lengkap'); if (S.users.some(u => u.email == e)) return toast('Email sudah terdaftar'); S.users.push({ name: n, email: e, pass: p, role: 'user', date: new Date().toISOString() }); S.session = e; save(); toast('Akun berhasil dibuat'); go('akun') }
@@ -97,3 +97,28 @@ function route() {
 addEventListener('hashchange', () => { if (!location.hash.startsWith('#game')) sel = { pid: null, pay: null }; route(); scrollTo(0, 0) });
 setInterval(() => { if ((location.hash.slice(1) || 'home') == 'home' && S.banners.length > 1 && !document.activeElement?.id) { bi++; route() } }, 6000);
 route();
+(() => {
+    const mu = $('#mu3d'), cv = $('#bgParticles');
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    if (mu) addEventListener('pointermove', e => {
+        const x = (e.clientX / innerWidth - .5) * 26, y = (e.clientY / innerHeight - .5) * -22;
+        mu.style.transform = `translate(-50%,-50%) rotateX(${8 + y}deg) rotateY(${-10 + x}deg)`;
+    }, { passive: true });
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    let w, h, pts = [];
+    const resize = () => {
+        w = cv.width = innerWidth; h = cv.height = innerHeight;
+        pts = Array.from({ length: 45 }, () => ({ x: Math.random() * w, y: Math.random() * h, z: Math.random() * 2 + .5, r: Math.random() * 2 + .8, c: Math.random() > .25 ? '#ef4444' : '#f59e0b' }));
+    };
+    resize(); addEventListener('resize', resize);
+    (function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of pts) {
+            p.y -= .35 * p.z; if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+            ctx.globalAlpha = .2 + p.z * .22; ctx.fillStyle = p.c;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r * p.z, 0, Math.PI * 2); ctx.fill();
+        }
+        requestAnimationFrame(draw);
+    })();
+})();

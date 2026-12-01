@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Detail Top Up - King Emyu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Gaya khusus halaman detail agar tetap selaras dengan tema gelap & aksen merah */
+        .back-link{display:inline-flex;align-items:center;gap:6px;color:var(--mt);font-size:13px;margin:20px 0 12px;transition:.2s}
+        .back-link:hover{color:#fff}
+        .game-head{display:flex;align-items:center;gap:18px;background:#17090dd9;backdrop-filter:blur(8px);border:1px solid var(--ln);border-radius:18px;padding:18px}
+        .game-head img{width:88px;height:88px;border-radius:14px;object-fit:cover;border:1px solid var(--ln);flex-shrink:0}
+        .game-head h1{font-size:clamp(20px,3.5vw,28px);font-weight:800;line-height:1.2}
+        .game-tag{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;background:#ef444426;color:#ff8b8b;font-size:12px;font-weight:600}
+        .err-msg{color:#ff8b8b;font-size:12px;margin-top:8px;min-height:18px}
+        .input-err{border-color:var(--no)!important;box-shadow:0 0 0 3px #ef444433!important}
+        .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+        .receipt{margin-top:16px;padding:16px;border-radius:14px;background:#22c55e1a;border:1px solid #22c55e55}
+        .receipt h4{color:var(--ok);margin-bottom:8px;font-size:15px}
+        @media(max-width:600px){.game-head{padding:14px;gap:14px}.game-head img{width:68px;height:68px}}
+    </style>
+</head>
+
+<body>
+    <!-- Background 3D logo Manchester United -->
+    <div class="bg3d" aria-hidden="true">
+        <div class="bg3d-grid"></div>
+        <div class="bg3d-glow"></div>
+        <div class="bg3d-logo" id="mu3d"><img src="images/mu-logo.svg" alt=""></div>
+        <canvas id="bgParticles"></canvas>
+    </div>
+
+    <nav>
+        <div class="wrap">
+            <a href="index.html" class="logo"><img src="images/mu-logo.svg" alt="King Emyu Logo"><span>TOP UP STORE GAME<small>BY <b>KING EMYU</b></small></span></a>
+            <div class="menu">
+                <a href="index.html#home">Home</a>
+                <a href="index.html#games" class="on">Semua Game</a>
+                <a href="index.html#cek">Cek Transaksi</a>
+                <a href="index.html#help">Bantuan</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="wrap" id="detailApp"></main>
+
+    <footer>
+        <div class="wrap">
+            <div>
+                <div class="logo"><img src="images/mu-logo.svg" alt="King Emyu Logo"><span>TOP UP STORE GAME<small>BY <b>KING EMYU</b></small></span></div>
+                <p>Top up game resmi, cepat, dan aman.<br>CS 24 jam: cs@kingemyu.id</p>
+            </div>
+            <div>
+                <p>Instagram @kingemyu<br>TikTok @kingemyu<br>Discord KING EMYU</p>
+            </div>
+            <div>
+                <p>&copy; 2026 KING EMYU.<br>Semua hak dilindungi.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast"></div>
+    <script src="data/games.js"></script>
+    <script src="detail.js"></script>
+</body>
+
+</html>
