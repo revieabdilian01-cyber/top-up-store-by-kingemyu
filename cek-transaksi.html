@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <script src="config.js"></script>
+    <script src="maintenance-check.js"></script>
+    <title>Cek Transaksi - King Emyu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Gaya khusus halaman Cek Transaksi & Timeline Status */
+        .trx-wrap{max-width:860px;margin:24px auto 0}
+        .trx-search{display:flex;gap:10px;margin-bottom:18px}
+        .trx-search button{white-space:nowrap}
+        .trx-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--ln)}
+        .trx-id{font-size:16px;font-weight:800;letter-spacing:.3px}
+        .st-wait{background:#f59e0b26;color:var(--wa)}
+        .st-ok{background:#22c55e26;color:var(--ok)}
+        .timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;padding-top:16px;border-top:1px dashed var(--ln)}
+        .tl-step{background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:12px;position:relative;transition:.25s}
+        .tl-step.done{border-color:var(--ok);background:#22c55e14}
+        .tl-step.active{border-color:var(--wa);background:#f59e0b14}
+        .tl-dot{width:10px;height:10px;border-radius:50%;background:var(--ln);display:inline-block;margin-right:6px}
+        .tl-step.done .tl-dot{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+        .tl-step.active .tl-dot{background:var(--wa);box-shadow:0 0 8px var(--wa)}
+        .tl-step b{font-size:13px}
+        .tl-step small{display:block;color:var(--mt);margin-top:4px;font-size:12px}
+        .hist-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--s2);border:1px solid var(--ln);margin-top:10px;cursor:pointer;transition:.2s}
+        .hist-item:hover{border-color:var(--bl);transform:translateY(-1px)}
+        .hist-item.on{border-color:var(--bl);background:#ef44441a}
+        .hist-meta{font-size:12px;color:var(--mt);margin-top:2px}
+        @media(max-width:680px){.timeline{grid-template-columns:1fr}.trx-search{flex-direction:column}}
+    </style>
+</head>
+
+<body>
+    <!-- Background 3D logo Manchester United -->
+    <div class="bg3d" aria-hidden="true">
+        <div class="bg3d-grid"></div>
+        <div class="bg3d-glow"></div>
+        <div class="bg3d-logo" id="mu3d"><img src="images/mu-logo.svg" alt=""></div>
+        <canvas id="bgParticles"></canvas>
+    </div>
+
+    <nav>
+        <div class="wrap">
+            <a href="index.html" class="logo"><img src="images/mu-logo.svg" alt="King Emyu Logo"><span>TOP UP STORE GAME<small>BY <b>KING EMYU</b></small></span></a>
+            <div class="menu">
+                <a href="index.html#home">Home</a>
+                <a href="index.html#games">Semua Game</a>
+                <a href="cek-transaksi.html" class="on">Cek Transaksi</a>
+                <a href="bantuan.html">Bantuan</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="wrap">
+        <div class="trx-wrap">
+            <h2>Cek Transaksi</h2>
+            <p class="muted" style="margin:-6px 0 16px">Masukkan ID transaksi untuk melihat detail dan status pesanan Anda.</p>
+
+            <!-- Pencarian ID Transaksi -->
+            <form class="trx-search" id="searchForm">
+                <input id="trxInput" type="text" placeholder="Masukkan ID transaksi, contoh TRX-20261201-XXXX" autocomplete="off">
+                <button type="submit" class="btn">Cari</button>
+            </form>
+
+            <!-- Hasil detail & timeline transaksi -->
+            <div id="trxResult"></div>
+
+            <!-- Riwayat Pesanan Saya dari localStorage -->
+            <section class="box" style="margin-top:22px">
+                <h3>Riwayat Pesanan Saya</h3>
+                <div id="historyList"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="wrap">
+            <div>
+                <div class="logo"><img src="images/mu-logo.svg" alt="King Emyu Logo"><span>TOP UP STORE GAME<small>BY <b>KING EMYU</b></small></span></div>
+                <p>Top up game resmi, cepat, dan aman.<br>CS 24 jam: cs@kingemyu.id</p>
+            </div>
+            <div>
+                <p>Instagram @kingemyu<br>TikTok @kingemyu<br>Discord KING EMYU</p>
+            </div>
+            <div>
+                <p>&copy; 2026 KING EMYU.<br>Semua hak dilindungi.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast"></div>
+    <a class="wa-float" href="https://wa.me/6281234567890?text=Halo%20Admin%20King%20Emyu%2C%20saya%20butuh%20bantuan%20terkait%20top%20up%20game." target="_blank" rel="noopener" aria-label="Hubungi Admin via WhatsApp" title="Chat Admin WhatsApp">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.54 15.2L2 22l4.94-1.3A10 10 0 1 0 12 2Zm5.47 14.12c-.23.65-1.33 1.24-1.84 1.32-.47.07-1.07.1-1.72-.11-.4-.13-.91-.3-1.57-.58-2.76-1.19-4.56-3.97-4.7-4.16-.14-.18-1.12-1.49-1.12-2.84 0-1.35.71-2.01.96-2.29.25-.27.55-.34.73-.34h.53c.17 0 .4-.06.62.47.23.55.78 1.91.85 2.05.07.14.11.31.02.5-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.28.72 1.18 1.54 1.91 1.06.95 1.95 1.24 2.23 1.38.27.14.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.14.25.09 1.6.75 1.87.89.27.14.46.2.53.32.07.11.07.66-.16 1.31Z"/></svg>
+    </a>
+    <script src="cek-transaksi.js"></script>
+</body>
+
+</html>

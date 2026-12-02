@@ -21,9 +21,70 @@ const state = {
   server: '',
   nominalId: null,
   paymentName: null,
+  promoCode: null,
+  promoMsg: '',
+  promoOk: false,
   touchedUid: false,
   touchedServer: false
 };
+
+// Cek apakah pengguna sudah pernah melakukan transaksi di perangkat ini
+function hasPreviousOrders() {
+  try {
+    const raw = localStorage.getItem('kingemyu_trx_v1');
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) && list.length > 0;
+  } catch (err) {
+    return false;
+  }
+}
+
+// Validasi kode promo berdasarkan daftar di data/promo.js
+function validatePromo(rawCode, price) {
+  const code = String(rawCode || '').trim().toUpperCase();
+  if (!code) return { ok: false, msg: 'Masukkan kode promo terlebih dahulu.' };
+
+  const list = typeof PROMO_CODES !== 'undefined' ? PROMO_CODES : [];
+  const promo = list.find(p => p.code.toUpperCase() === code);
+  if (!promo) return { ok: false, msg: 'Kode promo tidak ditemukan.' };
+
+  if (promo.expiresAt && new Date(promo.expiresAt + 'T23:59:59') < new Date()) {
+    return { ok: false, msg: `Kode ${promo.code} sudah kedaluwarsa.` };
+  }
+
+  if (promo.firstOrderOnly && hasPreviousOrders()) {
+    return { ok: false, msg: `Syarat tidak terpenuhi: kode ${promo.code} khusus pembelian pertama.` };
+  }
+
+  if (promo.weekendOnly) {
+    const day = new Date().getDay();
+    if (day !== 0 && day !== 6) {
+      return { ok: false, msg: `Syarat tidak terpenuhi: kode ${promo.code} hanya berlaku Sabtu & Minggu.` };
+    }
+  }
+
+  if (!price) {
+    return { ok: false, msg: 'Pilih nominal terlebih dahulu untuk memakai kode promo.' };
+  }
+
+  if (promo.minSpend && price < promo.minSpend) {
+    return { ok: false, msg: `Syarat tidak terpenuhi: minimal belanja ${fmt(promo.minSpend)}.` };
+  }
+
+  const rawDisc = promo.type === 'flat'
+    ? promo.value
+    : Math.round(price * promo.value / 100);
+  const discount = Math.min(rawDisc, promo.maxDiscount || rawDisc, price);
+
+  return {
+    ok: true,
+    promo,
+    discount,
+    msg: promo.type === 'bonus'
+      ? `Kode ${promo.code} aktif! Hemat ${fmt(discount)} + bonus akhir pekan.`
+      : `Kode ${promo.code} berhasil dipakai! Hemat ${fmt(discount)}.`
+  };
+}
 
 // Validasi seluruh langkah dan kembalikan daftar pesan error yang jelas
 function validate() {
@@ -51,7 +112,7 @@ function validate() {
   return { valid: errors.length === 0, uidOk, serverOk, errors };
 }
 
-// Hitung biaya admin & total bayar
+// Hitung biaya admin, diskon promo, & total bayar
 function getTotals() {
   const nominal = game.nominals.find(n => n.id === state.nominalId) || null;
   const payment = PAYMENT_METHODS.find(p => p.name === state.paymentName) || null;
@@ -59,13 +120,33 @@ function getTotals() {
   const fee = nominal && payment
     ? (payment.fee < 1 ? Math.round(price * payment.fee) : payment.fee)
     : 0;
-  return { nominal, payment, price, fee, total: price + fee };
+  const originalTotal = price + fee;
+
+  let discount = 0;
+  let appliedPromo = null;
+
+  if (state.promoCode) {
+    const res = validatePromo(state.promoCode, price);
+    if (res.ok) {
+      discount = res.discount;
+      appliedPromo = res.promo;
+      state.promoMsg = res.msg;
+      state.promoOk = true;
+    } else {
+      state.promoCode = null;
+      state.promoMsg = res.msg;
+      state.promoOk = false;
+    }
+  }
+
+  const total = Math.max(0, originalTotal - discount);
+  return { nominal, payment, price, fee, discount, originalTotal, total, appliedPromo };
 }
 
 // Perbarui ringkasan pesanan, pesan error, dan status tombol Beli Sekarang
 function updateSummary() {
   const { valid, uidOk, serverOk, errors } = validate();
-  const { nominal, payment, price, fee, total } = getTotals();
+  const { nominal, payment, price, fee, discount, originalTotal, total, appliedPromo } = getTotals();
 
   const uidEl = $('#uid');
   const srvEl = $('#server');
@@ -90,7 +171,22 @@ function updateSummary() {
   $('#sumPrice').textContent = nominal ? fmt(price) : '-';
   $('#sumPay').textContent = payment ? payment.name : '-';
   $('#sumFee').textContent = fmt(fee);
-  $('#sumTotal').textContent = fmt(total);
+
+  // Rincian diskon & harga coret jika promo aktif
+  const discRow = $('#promoDiscountRow');
+  if (discount > 0 && appliedPromo) {
+    discRow.style.display = 'flex';
+    $('#sumDiscLabel').textContent = `Diskon (${appliedPromo.code})`;
+    $('#sumDisc').textContent = `-${fmt(discount)}`;
+    $('#sumTotal').innerHTML = `<span class="strike">${fmt(originalTotal)}</span>${fmt(total)}`;
+  } else {
+    discRow.style.display = 'none';
+    $('#sumTotal').textContent = fmt(total);
+  }
+
+  const promoMsgEl = $('#promoMsg');
+  promoMsgEl.textContent = state.promoMsg;
+  promoMsgEl.className = `promo-msg ${state.promoOk ? 'ok' : (state.promoMsg ? 'err' : '')}`;
 
   // Aktifkan tombol hanya jika semua langkah valid
   $('#buyBtn').disabled = !valid;
@@ -174,6 +270,17 @@ function render() {
         <div class="row">Harga<b id="sumPrice">-</b></div>
         <div class="row">Pembayaran<b id="sumPay">-</b></div>
         <div class="row">Biaya Admin<b id="sumFee">Rp0</b></div>
+        <div class="row" id="promoDiscountRow" style="display:none"><span id="sumDiscLabel">Diskon</span><b id="sumDisc" style="color:var(--ok)">-Rp0</b></div>
+
+        <!-- Input Kode Promo -->
+        <div class="promo-box">
+          <div class="promo-row">
+            <input id="promoInput" type="text" placeholder="Kode promo (cth: FIRST15)">
+            <button type="button" class="btn g" id="applyPromoBtn">Pakai</button>
+          </div>
+          <div class="promo-msg" id="promoMsg"></div>
+        </div>
+
         <div class="row tot">Total<b id="sumTotal">Rp0</b></div>
 
         <div class="err-msg" id="summaryErr"></div>
@@ -224,6 +331,28 @@ function render() {
     updateSummary();
   });
 
+  // Event listener Tombol Pakai Kode Promo
+  const applyPromo = () => {
+    const code = $('#promoInput').value.trim().toUpperCase();
+    const { price } = getTotals();
+    const res = validatePromo(code, price);
+    if (res.ok) {
+      state.promoCode = res.promo.code;
+      state.promoMsg = res.msg;
+      state.promoOk = true;
+      toast(`Kode ${res.promo.code} diterapkan`);
+    } else {
+      state.promoCode = null;
+      state.promoMsg = res.msg;
+      state.promoOk = false;
+    }
+    updateSummary();
+  };
+  $('#applyPromoBtn').addEventListener('click', applyPromo);
+  $('#promoInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); applyPromo(); }
+  });
+
   // Event listener Tombol Beli Sekarang
   $('#buyBtn').addEventListener('click', () => {
     state.touchedUid = true;
@@ -234,42 +363,52 @@ function render() {
       return toast(errors[0]);
     }
 
-    const { nominal, payment, price, fee, total } = getTotals();
-    const code = 'KE' + Date.now().toString(36).toUpperCase();
+    const { nominal, payment, price, fee, discount, originalTotal, total, appliedPromo } = getTotals();
+    const now = new Date();
+    const ymd = now.toISOString().slice(0, 10).replace(/-/g, '');
+    const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+    const trxId = `TRX-${ymd}-${rand}`;
 
-    // Simpan ke localStorage agar bisa dicek juga di halaman Cek Transaksi
+    const trx = {
+      id: trxId,
+      game: game.name,
+      nominal: nominal.label,
+      price,
+      fee,
+      discount,
+      originalTotal,
+      total,
+      promoCode: appliedPromo ? appliedPromo.code : null,
+      userId: state.uid.trim(),
+      server: state.server.trim(),
+      payment: payment.name,
+      createdAt: now.getTime(),
+      time: now.toLocaleString('id-ID'),
+      status: 'Menunggu Pembayaran'
+    };
+
+    // Simpan transaksi ke localStorage dengan try/catch
     try {
-      const saved = JSON.parse(localStorage.getItem('kingemyu_v1')) || { users: [], products: {}, orders: [], banners: [], session: null };
-      saved.orders = saved.orders || [];
-      saved.orders.unshift({
-        code,
-        gid: game.id,
-        game: game.name,
-        uid: state.uid.trim(),
-        zone: state.server.trim(),
-        label: nominal.label,
-        price,
-        fee,
-        total,
-        pay: payment.name,
-        status: 'Pending',
-        email: '',
-        date: new Date().toISOString()
-      });
-      localStorage.setItem('kingemyu_v1', JSON.stringify(saved));
-    } catch (err) { /* abaikan jika storage dibatasi */ }
+      const raw = localStorage.getItem('kingemyu_trx_v1');
+      const list = raw ? JSON.parse(raw) : [];
+      const safeList = Array.isArray(list) ? list : [];
+      safeList.unshift(trx);
+      localStorage.setItem('kingemyu_trx_v1', JSON.stringify(safeList));
+    } catch (err) { /* abaikan jika localStorage dibatasi */ }
 
     $('#receiptBox').innerHTML = `
       <div class="receipt">
         <h4>Pesanan Dibuat!</h4>
-        <div class="row">Kode<b>${code}</b></div>
+        <div class="row">ID Transaksi<b>${trxId}</b></div>
         <div class="row">Item<b>${esc(nominal.label)}</b></div>
         <div class="row">Metode<b>${esc(payment.name)}</b></div>
+        ${trx.promoCode ? `<div class="row">Promo (${esc(trx.promoCode)})<b style="color:var(--ok)">-${fmt(discount)}</b></div>` : ''}
         <div class="row">Total<b>${fmt(total)}</b></div>
-        <a href="index.html#cek" class="btn sm" style="margin-top:10px">Cek Status Transaksi</a>
+        <div class="row">Status<b>Menunggu Pembayaran</b></div>
+        <a href="cek-transaksi.html?id=${encodeURIComponent(trxId)}" class="btn sm" style="margin-top:10px">Cek Status Transaksi</a>
       </div>
     `;
-    toast(`Pesanan ${code} berhasil dibuat`);
+    toast(`Pesanan ${trxId} berhasil dibuat`);
   });
 
   updateSummary();

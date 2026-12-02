@@ -14,7 +14,7 @@ const go = h => { location.hash = h };
 let q = '', cat = 'Semua', sel = { pid: null, pay: null }, bi = 0, atab = 'stat';
 function menu() {
     const u = me(), h = location.hash.slice(1) || 'home'; const L = [['home', 'Home'], ['games', 'Semua Game'], ['cek', 'Cek Transaksi'], ['help', 'Bantuan']];
-    $('#menu').innerHTML = L.map(l => `<a href="#${l[0]}" class="${h == l[0] ? 'on' : ''}">${l[1]}</a>`).join('') + (u ? `<a href="#${u.role == 'admin' ? 'admin' : 'akun'}">${u.role == 'admin' ? 'Admin' : 'Akun'}</a><a href="#" onclick="logout();return false">Keluar</a>` : `<a class="btn" style="color:#fff;margin-left:6px" href="#login">Login</a>`)
+    $('#menu').innerHTML = L.map(l => `<a href="${l[0] == 'cek' ? 'cek-transaksi.html' : l[0] == 'help' ? 'bantuan.html' : '#' + l[0]}" class="${h == l[0] ? 'on' : ''}">${l[1]}</a>`).join('') + (u ? `<a href="#${u.role == 'admin' ? 'admin' : 'akun'}">${u.role == 'admin' ? 'Admin' : 'Akun'}</a><a href="#" onclick="logout();return false">Keluar</a>` : `<a class="btn" style="color:#fff;margin-left:6px" href="#login">Login</a>`)
 }
 function bgv(g) { const i = S.covers[g.id] || `images/${g.id}.jpg`; return `background:url('${esc(i)}') center/cover,linear-gradient(135deg,${g.c1},${g.c2})` }
 function gcard(g) { return `<div class="card"><div class="cover" style="height:170px;${bgv(g)}"></div><div class="in"><b>${g.n}</b><a class="btn" href="detail.html?game=${g.id}">Top Up</a></div></div>` }

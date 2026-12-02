@@ -4,6 +4,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <script src="config.js"></script>
+    <script src="maintenance-check.js"></script>
     <title>Detail Top Up - King Emyu</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -21,6 +23,14 @@
         .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
         .receipt{margin-top:16px;padding:16px;border-radius:14px;background:#22c55e1a;border:1px solid #22c55e55}
         .receipt h4{color:var(--ok);margin-bottom:8px;font-size:15px}
+        .promo-box{margin-top:12px;padding-top:12px;border-top:1px dashed var(--ln)}
+        .promo-row{display:flex;gap:8px}
+        .promo-row input{text-transform:uppercase}
+        .promo-row button{white-space:nowrap}
+        .promo-msg{font-size:12px;margin-top:6px;min-height:16px}
+        .promo-msg.ok{color:var(--ok)}
+        .promo-msg.err{color:#ff8b8b}
+        .strike{color:var(--mt);text-decoration:line-through;font-weight:400;margin-right:6px;font-size:13px}
         @media(max-width:600px){.game-head{padding:14px;gap:14px}.game-head img{width:68px;height:68px}}
     </style>
 </head>
@@ -40,8 +50,8 @@
             <div class="menu">
                 <a href="index.html#home">Home</a>
                 <a href="index.html#games" class="on">Semua Game</a>
-                <a href="index.html#cek">Cek Transaksi</a>
-                <a href="index.html#help">Bantuan</a>
+                <a href="cek-transaksi.html">Cek Transaksi</a>
+                <a href="bantuan.html">Bantuan</a>
             </div>
         </div>
     </nav>
@@ -64,7 +74,11 @@
     </footer>
 
     <div class="toast" id="toast"></div>
+    <a class="wa-float" href="https://wa.me/6281234567890?text=Halo%20Admin%20King%20Emyu%2C%20saya%20butuh%20bantuan%20terkait%20top%20up%20game." target="_blank" rel="noopener" aria-label="Hubungi Admin via WhatsApp" title="Chat Admin WhatsApp">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.54 15.2L2 22l4.94-1.3A10 10 0 1 0 12 2Zm5.47 14.12c-.23.65-1.33 1.24-1.84 1.32-.47.07-1.07.1-1.72-.11-.4-.13-.91-.3-1.57-.58-2.76-1.19-4.56-3.97-4.7-4.16-.14-.18-1.12-1.49-1.12-2.84 0-1.35.71-2.01.96-2.29.25-.27.55-.34.73-.34h.53c.17 0 .4-.06.62.47.23.55.78 1.91.85 2.05.07.14.11.31.02.5-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.28.72 1.18 1.54 1.91 1.06.95 1.95 1.24 2.23 1.38.27.14.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.14.25.09 1.6.75 1.87.89.27.14.46.2.53.32.07.11.07.66-.16 1.31Z"/></svg>
+    </a>
     <script src="data/games.js"></script>
+    <script src="data/promo.js"></script>
     <script src="detail.js"></script>
 </body>
 
