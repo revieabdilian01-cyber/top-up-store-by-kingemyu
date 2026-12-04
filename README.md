@@ -1,4 +1,4 @@
-# REVSTORE
+# top-up-store-by-kingemyu
 
 Website top up game online (demo frontend) berbasis HTML, CSS, dan JavaScript.
 
@@ -10,8 +10,7 @@ Website top up game online (demo frontend) berbasis HTML, CSS, dan JavaScript.
 - Dashboard admin (produk, transaksi, pengguna, banner, cover)
 
 ## Demo
-https://revieabdilian01-cyber.github.io/revstore/
-
+https://revieabdilian01-cyber.github.io/top-up-store-by-kingemyu/index.html#home
 ## Catatan
 Versi demo: data disimpan di browser (localStorage) dan pembayaran masih simulasi.
 Gambar cover hanya digunakan untuk keperluan tugas kuliah (non-komersial).
